@@ -86,8 +86,7 @@ public class Main {
     }
 
     private static String performAction(double time, Champion attacker, Champion target) {
-        if (attacker.getSkill().canBeCastBy(attacker) && attacker.getSkill().canBeUsedOn(target)) {
-            attacker.useSkill(target);
+        if (attacker.useSkill(target)) {
             return String.format("[%.1fs] %s casts %s (%s HP: %d)",
                     time,
                     attacker.getName(),
@@ -96,13 +95,16 @@ public class Main {
                     target.getStats().getCurrentHealth());
         }
 
-        attacker.doNormalAttack(target);
-        return String.format("[%.1fs] %s hits %s (%s HP: %d)",
-                time,
-                attacker.getName(),
-                target.getName(),
-                target.getName(),
-                target.getStats().getCurrentHealth());
+        if (attacker.doNormalAttack(target)) {
+            return String.format("[%.1fs] %s hits %s (%s HP: %d)",
+                    time,
+                    attacker.getName(),
+                    target.getName(),
+                    target.getName(),
+                    target.getStats().getCurrentHealth());
+        }
+
+        return String.format("[%.1fs] %s skips action", time, attacker.getName());
     }
 
     private static void appendLog(Deque<String> logs, String entry) {

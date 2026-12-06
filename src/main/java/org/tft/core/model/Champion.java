@@ -14,7 +14,7 @@ public class Champion {
         this.stats = Objects.requireNonNull(stats, "stats must not be null");
     }
 
-    public void doNormalAttack(Champion target) {
+    public boolean doNormalAttack(Champion target) {
         boolean attackSucceed = false;
         if (Champion.isAvailable(target) && Champion.isAvailable(this) && !isSelf(target)) {
             DamagePacket damage = new DamagePacket(
@@ -27,13 +27,17 @@ public class Champion {
 
         if(attackSucceed) {
             this.stats.updateCurrentMana(10); // Later on, update based on trait
+            return true;
         }
+        return false;
     }
 
-    public void useSkill(Champion target) {
-        if (skill.canBeUsedOn(target) && skill.canBeCastBy(this)) {
+    public boolean useSkill(Champion target) {
+        if (skill.canCast(this, target)) {
             this.skill.cast(this, target);
+            return true;
         }
+        return false;
     }
 
     public void receiveDamage(DamagePacket damage) {

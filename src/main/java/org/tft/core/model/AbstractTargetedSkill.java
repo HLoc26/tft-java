@@ -12,13 +12,8 @@ public abstract class AbstractTargetedSkill implements Skill {
     }
 
     @Override
-    public boolean canBeCastBy(Champion caster) {
-        return Champion.isAvailable(caster) && caster.getStats().getCurrentMana() >= this.manaCost;
-    }
-
-    @Override
-    public boolean canBeUsedOn(Champion target) {
-        return Champion.isAvailable(target);
+    public boolean canCast(Champion caster, Champion target) {
+        return Champion.isAvailable(caster) && Champion.isAvailable(target) && !caster.equals(target);
     }
 
     @Override

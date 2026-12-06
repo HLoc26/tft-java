@@ -15,8 +15,6 @@ public record DamagePacket(
         Objects.requireNonNull(attacker, "attacker must not be null");
     }
 
-
-
     public enum DamageType {
         PHYSICAL_DAMAGE,
         MAGIC_DAMAGE
