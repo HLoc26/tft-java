@@ -56,7 +56,28 @@ public class Main {
         int tick = 0;
         while (camille.isAlive() && darius.isAlive() && tick < MAX_TICKS) {
             tick++;
+
             double time = tick * TICK_SECONDS;
+
+            if (camille.useSkill(darius)) {
+                appendLog(recentLogs, String.format("[%.1fs] %s casts %s (%s HP: %d)",
+                        time,
+                        camille.getName(),
+                        camille.getSkill().getName(),
+                        darius.getName(),
+                        darius.getStats().getCurrentHealth()));
+                continue;
+            }
+
+            if (darius.useSkill(camille)) {
+                appendLog(recentLogs, String.format("[%.1fs] %s casts %s (%s HP: %d)",
+                        time,
+                        darius.getName(),
+                        darius.getSkill().getName(),
+                        camille.getName(),
+                        camille.getStats().getCurrentHealth()));
+                continue;
+            }
 
             camilleAttackGauge += camille.getStats().getCurrentAttackSpeed() * TICK_SECONDS;
             dariusAttackGauge += darius.getStats().getCurrentAttackSpeed() * TICK_SECONDS;
@@ -86,15 +107,6 @@ public class Main {
     }
 
     private static String performAction(double time, Champion attacker, Champion target) {
-        if (attacker.useSkill(target)) {
-            return String.format("[%.1fs] %s casts %s (%s HP: %d)",
-                    time,
-                    attacker.getName(),
-                    attacker.getSkill().getName(),
-                    target.getName(),
-                    target.getStats().getCurrentHealth());
-        }
-
         if (attacker.doNormalAttack(target)) {
             return String.format("[%.1fs] %s hits %s (%s HP: %d)",
                     time,

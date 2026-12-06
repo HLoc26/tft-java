@@ -14,7 +14,7 @@ public abstract class AbstractDamageTargetedSkill extends AbstractTargetedSkill{
 
     @Override
     public final void cast(Champion caster, Champion target) {
-        if(canBeCastBy(caster) && canBeUsedOn(target)) {
+        if(canCast(caster, target)) {
             int rawAmount = switch (this.getDamageType()) {
                 case PHYSICAL_DAMAGE -> caster.getStats().getCurrentAttackDamage();
                 case MAGIC_DAMAGE -> caster.getStats().getCurrentAbilityPower();
@@ -36,11 +36,5 @@ public abstract class AbstractDamageTargetedSkill extends AbstractTargetedSkill{
     }
 
     protected void onAfterCast(Champion caster, Champion target) {
-    }
-
-    @Override
-    public boolean canBeUsedOn(Champion target) {
-
-        return super.canBeUsedOn(target);
     }
 }
