@@ -9,6 +9,11 @@ public class ModifiableStat<T> {
         this.current = current;
     }
 
+    public ModifiableStat(T initialStat) {
+        this.base = initialStat;
+        this.current = initialStat;
+    }
+
     public T getBase() {
         return base;
     }

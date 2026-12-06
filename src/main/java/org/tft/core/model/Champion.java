@@ -9,14 +9,14 @@ public class Champion {
     private final ChampionStats stats;
 
     public Champion(String name, Skill skill, ChampionStats stats) {
-        this.name = name;
-        this.skill = skill;
-        this.stats = stats;
+        this.name = Objects.requireNonNull(name.strip(), "name must not be null");
+        this.skill = Objects.requireNonNull(skill, "skill must not be null");
+        this.stats = Objects.requireNonNull(stats, "stats must not be null");
     }
 
     public void doNormalAttack(Champion target) {
         boolean attackSucceed = false;
-        if (Champion.isAvailable(target) && !isSelf(target) && this.isAlive()) {
+        if (Champion.isAvailable(target) && Champion.isAvailable(this) && !isSelf(target)) {
             DamagePacket damage = new DamagePacket(
                     this.stats.getCurrentAttackDamage(),
                     DamagePacket.DamageType.PHYSICAL_DAMAGE,
@@ -26,21 +26,23 @@ public class Champion {
         }
 
         if(attackSucceed) {
-            this.stats.updateCurrentMana(5); // Later on, update based on trait
+            this.stats.updateCurrentMana(10); // Later on, update based on trait
         }
     }
 
     public void useSkill(Champion target) {
-        if (skill.canBeUsedOn(target) && skill.canBeCastBy(this) && this.isAlive()) {
+        if (skill.canBeUsedOn(target) && skill.canBeCastBy(this)) {
             this.skill.cast(this, target);
         }
     }
 
     public void receiveDamage(DamagePacket damage) {
-        if(!this.isAlive() || isSelf(damage.attacker())) return;
-        this.stats.updateCurrentHealth(-calculateActualDamage(damage));
+        if(!this.isAlive() || Objects.isNull(damage) || isSelf(damage.attacker())) return;
+        int actualDamage = calculateActualDamage(damage);
+        this.stats.updateCurrentHealth(-actualDamage);
         if (!this.getStats().isHealthEmpty()) {
-            this.stats.updateCurrentMana(3); // TODO: IDK, just leave it like this for now
+            int manaReceived = Math.min(42, (int) Math.floor(0.01 * damage.rawAmount() + 0.07 * actualDamage));
+            this.stats.updateCurrentMana(manaReceived);
         }
     }
 

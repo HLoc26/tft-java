@@ -5,5 +5,5 @@ public interface Skill {
     int getManaCost();
     void cast(Champion caster, Champion target);
     boolean canBeCastBy(Champion caster);
-    boolean canBeUsedOn(Champion target); //         return Objects.nonNull(target) && target.isAlive();
+    boolean canBeUsedOn(Champion target);
 }

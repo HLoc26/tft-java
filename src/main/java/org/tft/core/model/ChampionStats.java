@@ -1,6 +1,13 @@
 package org.tft.core.model;
 
+import java.util.Objects;
+
 public class ChampionStats {
+
+    public final static double DEFAULT_CRITICAL_RATE = 0.25;
+    public final static double DEFAULT_CRITICAL_DAMAGE_MULTIPLIER = 1.5;
+    public final static int DEFAULT_ABILITY_POWER = 100;
+
     private final ResourceStat health;
     private final ResourceStat mana;
     private final ModifiableStat<Integer> attackDamage;
@@ -12,7 +19,7 @@ public class ChampionStats {
     private double criticalRate;
     private double criticalDamageMultiplier;
 
-    public ChampionStats(
+    ChampionStats(
             ResourceStat health,
             ResourceStat mana,
             ModifiableStat<Integer> attackDamage,
@@ -22,15 +29,19 @@ public class ChampionStats {
             ModifiableStat<Double> attackSpeed,
             double criticalRate,
             double criticalDamageMultiplier) {
-        this.health = health;
-        this.mana = mana;
-        this.attackDamage = attackDamage;
-        this.abilityPower = abilityPower;
-        this.armor = armor;
-        this.magicResistant = magicResistant;
-        this.attackSpeed = attackSpeed;
+        this.health = Objects.requireNonNull(health, "health must not be null");
+        this.mana = Objects.requireNonNull(mana, "mana must not be null");
+        this.attackDamage = Objects.requireNonNull(attackDamage, "attackDamage must not be null");
+        this.abilityPower = Objects.requireNonNull(abilityPower, "abilityPower must not be null");
+        this.armor = Objects.requireNonNull(armor, "armor must not be null");
+        this.magicResistant = Objects.requireNonNull(magicResistant, "magicResistant must not be null");
+        this.attackSpeed = Objects.requireNonNull(attackSpeed, "attackSpeed must not be null");
         this.criticalRate = criticalRate;
         this.criticalDamageMultiplier = criticalDamageMultiplier;
+
+        if(!StatValidator.validate(this)) {
+            throw new IllegalStateException("Invalid stats");
+        }
     }
 
     // ================================================

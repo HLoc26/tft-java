@@ -1,17 +1,114 @@
 package org.tft;
 
+import org.tft.core.model.*;
+import org.tft.core.model.skill.Decimate;
+import org.tft.core.model.skill.TheHextechUltimatum;
+import org.tft.ui.ConsoleCombatRenderer;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+    private static final double TICK_SECONDS = 0.1;
+    private static final int MAX_TICKS = 1000;
+    private static final int FRAME_DELAY_MS = 100;
+    private static final int MAX_VISIBLE_LOGS = 5;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+    public static void main(String[] args) {
+
+        ChampionStatBuilder camilleStatBuilder = new ChampionStatBuilder();
+        ChampionStats camilleStats = camilleStatBuilder
+                .setInitialHealth(550)
+                .setMana(75, 125)
+                .setAttackDamage(55)
+                .setAbilityPower(100)
+                .setAttackSpeed(0.6)
+                .setArmor(30)
+                .setMagicResistant(20)
+                .build();
+        Champion camille = new Champion("Camille", new TheHextechUltimatum(), camilleStats);
+
+        ChampionStatBuilder dariusStatBuilder = new ChampionStatBuilder();
+        ChampionStats dariusStats = dariusStatBuilder
+                .setInitialHealth(600)
+                .setMana(0, 100)
+                .setAttackDamage(50)
+                .setAbilityPower(100)
+                .setAttackSpeed(0.5)
+                .setArmor(40)
+                .setMagicResistant(20)
+                .build();
+
+        Champion darius = new Champion("Darius", new Decimate(), dariusStats);
+
+        ConsoleCombatRenderer renderer = new ConsoleCombatRenderer();
+        Deque<String> recentLogs = new ArrayDeque<>();
+
+        double camilleAttackGauge = 0.0;
+        double dariusAttackGauge = 0.0;
+
+        renderer.renderFrame(0.0, camille, camilleAttackGauge, darius, dariusAttackGauge,
+                new ArrayList<>(recentLogs), true);
+
+        int tick = 0;
+        while (camille.isAlive() && darius.isAlive() && tick < MAX_TICKS) {
+            tick++;
+            double time = tick * TICK_SECONDS;
+
+            camilleAttackGauge += camille.getStats().getCurrentAttackSpeed() * TICK_SECONDS;
+            dariusAttackGauge += darius.getStats().getCurrentAttackSpeed() * TICK_SECONDS;
+
+            if (camilleAttackGauge >= 1.0 && camille.isAlive() && darius.isAlive()) {
+                camilleAttackGauge -= 1.0;
+                appendLog(recentLogs, performAction(time, camille, darius));
+            }
+
+            if (dariusAttackGauge >= 1.0 && darius.isAlive() && camille.isAlive()) {
+                dariusAttackGauge -= 1.0;
+                appendLog(recentLogs, performAction(time, darius, camille));
+            }
+
+            renderer.renderFrame(time, camille, camilleAttackGauge, darius, dariusAttackGauge,
+                    new ArrayList<>(recentLogs), true);
+
+            try {
+                Thread.sleep(FRAME_DELAY_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
         }
+
+        renderer.renderResult(camille, darius);
+    }
+
+    private static String performAction(double time, Champion attacker, Champion target) {
+        if (attacker.getSkill().canBeCastBy(attacker) && attacker.getSkill().canBeUsedOn(target)) {
+            attacker.useSkill(target);
+            return String.format("[%.1fs] %s casts %s (%s HP: %d)",
+                    time,
+                    attacker.getName(),
+                    attacker.getSkill().getName(),
+                    target.getName(),
+                    target.getStats().getCurrentHealth());
+        }
+
+        attacker.doNormalAttack(target);
+        return String.format("[%.1fs] %s hits %s (%s HP: %d)",
+                time,
+                attacker.getName(),
+                target.getName(),
+                target.getName(),
+                target.getStats().getCurrentHealth());
+    }
+
+    private static void appendLog(Deque<String> logs, String entry) {
+        if (logs.size() >= MAX_VISIBLE_LOGS) {
+            logs.removeFirst();
+        }
+        logs.addLast(entry);
     }
 }
