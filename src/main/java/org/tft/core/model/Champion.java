@@ -1,5 +1,9 @@
 package org.tft.core.model;
 
+import org.tft.core.model.skill.DamagePacket;
+import org.tft.core.model.skill.Skill;
+import org.tft.core.model.stat.ChampionStats;
+
 import java.util.Objects;
 
 public class Champion {

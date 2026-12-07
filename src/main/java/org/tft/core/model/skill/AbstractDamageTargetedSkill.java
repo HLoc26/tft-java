@@ -1,4 +1,6 @@
-package org.tft.core.model;
+package org.tft.core.model.skill;
+
+import org.tft.core.model.Champion;
 
 import java.util.Objects;
 

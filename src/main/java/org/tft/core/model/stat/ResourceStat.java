@@ -1,4 +1,4 @@
-package org.tft.core.model;
+package org.tft.core.model.stat;
 
 public class ResourceStat {
     private int max;

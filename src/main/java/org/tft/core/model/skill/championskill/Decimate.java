@@ -1,9 +1,8 @@
-package org.tft.core.model.skill;
+package org.tft.core.model.skill.championskill;
 
-import org.tft.core.model.AbstractDamageTargetedSkill;
 import org.tft.core.model.Champion;
-import org.tft.core.model.DamagePacket;
-import org.tft.core.model.Skill;
+import org.tft.core.model.skill.AbstractDamageTargetedSkill;
+import org.tft.core.model.skill.DamagePacket;
 
 public class Decimate extends AbstractDamageTargetedSkill {
     public Decimate() {

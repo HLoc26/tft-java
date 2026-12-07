@@ -1,8 +1,10 @@
 package org.tft;
 
 import org.tft.core.model.*;
-import org.tft.core.model.skill.Decimate;
-import org.tft.core.model.skill.TheHextechUltimatum;
+import org.tft.core.model.skill.championskill.Decimate;
+import org.tft.core.model.skill.championskill.TheHextechUltimatum;
+import org.tft.core.model.stat.ChampionStatBuilder;
+import org.tft.core.model.stat.ChampionStats;
 import org.tft.ui.ConsoleCombatRenderer;
 
 import java.util.ArrayDeque;
